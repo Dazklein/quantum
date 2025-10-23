@@ -1,0 +1,46 @@
+services:
+  qdrant:
+    image: qdrant/qdrant
+    container_name: qdrant
+    ports:
+      - 6333:6333
+    volumes:
+      - qdrant_storage:/qdrant/storage
+      - ./snapshots:/qdrant/snapshots
+    restart: always
+    networks:
+      - mynet
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama/models
+      - ollama_cache:/root/.ollama/cache
+    environment:
+      - OLLAMA_CACHE=/root/.ollama/cache
+      - OLLAMA_MODELS=/root/.ollama/models
+    restart: always
+    networks:
+      - mynet
+
+  rag:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - qdrant
+      - ollama
+    networks:
+      - mynet
+
+volumes:
+  qdrant_storage:
+  ollama_models:
+  ollama_cache:
+
+networks:
+  mynet:
+    driver: bridge
