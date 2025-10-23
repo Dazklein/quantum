@@ -1,0 +1,7 @@
+requests
+pandas
+beautifulsoup4
+sentence-transformers
+tiktoken
+qdrant-client
+ollama
